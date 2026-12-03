@@ -15,11 +15,12 @@ jobs:
       - name: despertar al bot cada hora
         env: {GH_TOKEN: "${{ secrets.BOT_TOKEN }}"}
         run: |
+          if [ -z "$GH_TOKEN" ]; then echo "Falta el secreto BOT_TOKEN"; exit 1; fi
           for i in 1 2 3 4 5; do
             python3 despertador.py || true
             if [ $i -lt 5 ]; then sleep 3540; fi
           done
       - name: arrancar la siguiente vuelta
-        if: always()
+        if: ${{ !cancelled() && success() }}
         env: {GH_TOKEN: "${{ github.token }}"}
         run: gh workflow run reloj.yml -R "${{ github.repository }}"
