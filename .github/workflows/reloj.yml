@@ -1,0 +1,25 @@
+name: reloj
+# Despierta al bot (repo privado) cada hora. Cada vuelta dura ~4 h y al final arranca la siguiente.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+concurrency: {group: reloj, cancel-in-progress: false}
+permissions: {actions: write, contents: read}
+jobs:
+  reloj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: despertar al bot cada hora
+        env: {GH_TOKEN: "${{ secrets.BOT_TOKEN }}"}
+        run: |
+          for i in 1 2 3 4 5; do
+            python3 despertador.py || true
+            if [ $i -lt 5 ]; then sleep 3540; fi
+          done
+      - name: arrancar la siguiente vuelta
+        if: always()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh workflow run reloj.yml -R "${{ github.repository }}"
