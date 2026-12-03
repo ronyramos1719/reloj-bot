@@ -14,7 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: probar la llave
         env: {GH_TOKEN: "${{ secrets.BOT_TOKEN }}"}
-        run: gh api repos/ronyramos1719/bot-de-inversiones/actions/workflows --jq '"llave OK: ve \(.total_count) trabajos del bot"'
+        run: |
+          gh api repos/ronyramos1719/bot-de-inversiones/actions/workflows --jq '"llave OK, ve \(.total_count) trabajos del bot"'
       - name: despertar al bot cada hora
         env: {GH_TOKEN: "${{ secrets.BOT_TOKEN }}"}
         run: |
